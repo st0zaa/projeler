@@ -1,0 +1,10 @@
+html[data-weather-art] body {isolation:isolate;background:transparent;min-height:100vh}
+html[data-weather-art] body::before {
+  content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:linear-gradient(#0b0d1bc7,#0b0c18e8),var(--weather-image) 76% 46% / cover no-repeat;
+}
+html[data-weather-art][data-theme=light] body::before {
+  background:linear-gradient(#f9f7ffcf,#f9f7ffed),var(--weather-image) 76% 46% / cover no-repeat;
+}
+html[data-weather-art] .site-header {background:#10121dd9}
+html[data-weather-art][data-theme=light] .site-header {background:#fffcffed}

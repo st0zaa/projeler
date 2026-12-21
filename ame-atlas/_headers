@@ -1,0 +1,6 @@
+/home-e63231eb1337.css
+  Cache-Control: public, max-age=31536000, immutable
+/home-d1421265b011.js
+  Cache-Control: public, max-age=31536000, immutable
+/assets/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=3600

@@ -1,0 +1,16 @@
+.language-switch { font-weight: 700; white-space: nowrap; }
+.language-switch-floating {
+  position: fixed;
+  top: 14px;
+  right: 14px;
+  z-index: 10;
+  color: #fff;
+  background: #191625;
+  padding: 6px 10px;
+  border-radius: 7px;
+}
+@media (max-width: 500px) {
+  .main-nav { gap: 6px; }
+  :lang(en) .main-nav a { font-size: 11px; }
+  :lang(en) .atlas-header nav { gap: 9px; }
+}

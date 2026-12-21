@@ -1,0 +1,167 @@
+.hero {
+  --hero-padding: clamp(22px, 3vw, 46px);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(clamp(390px, 34vw, 510px), auto) auto;
+}
+
+.hero-content {
+  grid-area: 1 / 1;
+  align-self: center;
+  padding-inline: var(--hero-padding);
+}
+
+.hero-humidity {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 16px 0 0;
+  color: #d3c9e4;
+  font-size: .9rem;
+}
+
+.hero-humidity i { width: 16px; height: 16px; color: var(--purple); }
+.hero-humidity strong { color: #f6f1fd; }
+
+.hero-controls { z-index: 1; }
+
+.scene-dock {
+  grid-area: 1 / 1;
+  place-self: end end;
+  position: relative;
+  inset: auto;
+  margin: 0 var(--hero-padding) 18px;
+}
+
+.hero-details {
+  grid-area: 2 / 1;
+  padding: 15px var(--hero-padding) 22px;
+  background: linear-gradient(180deg, transparent, #0b0c13d6 47%, #0b0c13f0);
+}
+
+.hero-details .weather-summary { color: #e1dcec; }
+
+.hero-details .detail-card {
+  background: #12131cdb;
+  border-color: #afa6d23b;
+}
+
+.hero-details .detail-value { font-size: clamp(21px, 2.4vw, 32px); }
+.hero-details .detail-card p { min-height: 0; }
+
+.hourly-section { margin-top: 27px; }
+.hourly-section .section-head { align-items: flex-end; }
+.hourly-caption { margin: 5px 0 0; color: var(--muted); font-size: .88rem; }
+
+.hourly-controls { display: flex; gap: 6px; }
+.hourly-controls button {
+  padding: 7px 9px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: var(--panel);
+  font-size: .84rem;
+}
+.hourly-controls button:hover:enabled { border-color: var(--purple); }
+.hourly-controls button:disabled { opacity: .45; cursor: default; }
+
+.hourly-scroll {
+  overflow-x: auto;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: #14151e;
+  scrollbar-color: #6c587f #1a1924;
+}
+
+.hourly-scroll:focus-visible { outline: 2px solid var(--purple); outline-offset: 3px; }
+
+.hourly-table {
+  width: 100%;
+  border-spacing: 0;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.hourly-table :is(th, td) {
+  min-width: 101px;
+  padding: 8px 9px;
+  border-right: 1px solid #302e3b;
+  border-bottom: 1px solid #302e3b;
+}
+
+.hourly-table :is(th, td):last-child { border-right: 0; }
+.hourly-table tr:last-child > * { border-bottom: 0; }
+.hourly-table thead th { background: #242132; color: #efe5ff; }
+.hourly-table thead tr:last-child > * { border-bottom: 1px solid #40374d; }
+
+.hourly-table tr > th:first-child {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  min-width: 124px;
+  text-align: left;
+  background: #21202c;
+  box-shadow: 4px 0 7px #08091066;
+  font-size: .86rem;
+  font-weight: 600;
+}
+
+.hourly-table thead small {
+  display: block;
+  margin-top: 2px;
+  color: #c1b9d1;
+  font-size: .74rem;
+  font-weight: 400;
+}
+
+.hourly-table td { color: #dad3e6; font-size: .83rem; }
+.hourly-table td.hourly-temperature { color: #fff1fa; font-size: 1rem; font-weight: 700; }
+.hourly-icon { display: block; width: 33px; height: 32px; margin: 0 auto 3px; }
+.hourly-icon svg { width: 100%; height: 100%; }
+.hourly-condition { display: block; line-height: 1.24; }
+
+@media (max-width: 650px) {
+  .hero h1 { margin-top: 12px; }
+  .scene-dock {
+    width: calc(100% - var(--hero-padding) * 2);
+    margin: 0 var(--hero-padding) 12px;
+  }
+
+  .hero-details { padding-top: 5px; }
+  .hero-details .weather-details { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+  .hero-details .detail-card {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 5px;
+    padding: 10px;
+  }
+
+  .hero-details .detail-head h2 { font-size: .84rem; }
+  .hero-details .detail-head i { width: 16px; height: 16px; }
+  .hero-details .detail-value { align-self: auto; }
+  .hero-details .detail-level { font-size: .79rem; }
+  .hourly-table tr > th:first-child { min-width: 94px; }
+  .hourly-table :is(th, td) { min-width: 82px; padding-inline: 7px; }
+}
+
+.hero[data-scene="summer-hot"] { background-position: center; }
+
+/* Keep the search suggestions above the isolated weather canvas. */
+.site-header:has(.search-wrap) {
+  position: relative;
+  z-index: 50;
+}
+.site-header .search-wrap { z-index: 2; }
+.site-header .search-menu {
+  z-index: 3;
+  max-height: min(480px, 65vh);
+  max-height: min(480px, 65dvh);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.location-source{margin:5px 0 0;font-size:12px;color:#ddd7e8;min-height:16px}
+#locate-auto{display:flex;align-items:center;gap:9px;width:100%;padding:12px 15px;text-align:left;border:0;background:transparent;color:inherit;cursor:pointer}
+#locate-auto i{width:16px;height:16px;flex:none}
+#locate-auto:hover{background:#8e7cb72b}

@@ -1,0 +1,252 @@
+.hero[data-fog="dense"] .fog-veil::after {
+  content: "";
+  position: absolute;
+  inset: -12% -22%;
+  background: radial-gradient(ellipse at 72% 56%, #d4dfe9 9%, #becfdfb0 26%, transparent 56%);
+  opacity: 0;
+}
+
+.hero[data-fog="dense"] .fog-veil {
+  background: none;
+}
+
+.hero[data-fog="dense"] .fog-veil::before {
+  content: "";
+  position: absolute;
+  inset: -12% -22%;
+  background: radial-gradient(ellipse at 76% 52%, #dde5eddd 0%, #c4d3e58e 27%, transparent 56%);
+  opacity: .36;
+  animation: fog-drift 12s ease-in-out infinite alternate;
+}
+
+.hero[data-fog="dense"] .fog-veil::after {
+  animation: fog-cover 12s ease-in-out infinite;
+}
+
+.hero.motion-paused .fog-veil::before,
+.hero.motion-paused .fog-veil::after,
+.hero.motion-paused .fog-art::before,
+.hero.motion-paused .fog-art::after {
+  animation-play-state: paused;
+}
+
+@keyframes fog-drift {
+  from { transform: translateX(-7%) scale(.97); }
+  to { transform: translateX(7%) scale(1.06); }
+}
+
+@keyframes fog-cover {
+  0%, 100% { opacity: .16; transform: translateX(17%); }
+  28% { opacity: .42; }
+  56%, 79% { opacity: 1; transform: translateX(-2%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero[data-fog="dense"] .fog-veil::after { opacity: .66; }
+}
+
+@media (max-width: 650px) {
+  .hero[data-scene="fog-dense"] {
+    --fog-art-height: clamp(175px, 52vw, 300px);
+    background-color: #111520;
+    background-size: auto var(--fog-art-height);
+    background-position: 84% top;
+  }
+  .hero[data-scene="fog-dense"] .fog-veil,
+  .hero[data-scene="fog-dense"] .hero-shade {
+    height: var(--fog-art-height);
+  }
+  .hero[data-scene="fog-dense"] .hero-shade {
+    background: linear-gradient(0deg, #111520, transparent 25%);
+  }
+  .hero[data-scene="fog-dense"] .hero-content {
+    padding-top: calc(var(--fog-art-height) + 11px);
+  }
+  .hero[data-scene="fog-dense"] .hero-top { padding-top: 0; }
+}
+
+/* Match SceneMotion's 2.5:1 artwork and crop so the fog follows scene details. */
+.fog-veil {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  z-index: -1;
+  pointer-events: none;
+  container-type: size;
+  opacity: var(--fog-density, 0);
+  transition: opacity .65s ease;
+}
+
+.fog-art {
+  --mist-width: max(100cqw, 250cqh);
+  --mist-height: max(40cqw, 100cqh);
+  position: absolute;
+  left: calc((100cqw - var(--mist-width)) * var(--mist-focus, .76));
+  top: calc((100cqh - var(--mist-height)) * .46);
+  width: var(--mist-width);
+  height: var(--mist-height);
+  display: none;
+  mask-image: var(--mist-mask, none);
+}
+
+.hero[data-fog="overlay"] .fog-art { display: block; }
+
+.fog-art::before,
+.fog-art::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.fog-art::before {
+  background:
+    radial-gradient(ellipse var(--mist-bank) at var(--mist-bank-pos), rgb(var(--mist-color) / .9), rgb(var(--mist-color) / .43) 52%, transparent 100%),
+    radial-gradient(ellipse var(--mist-distance) at var(--mist-distance-pos), rgb(var(--mist-color) / .78), transparent 100%);
+  animation: mist-bank var(--mist-speed, 16s) ease-in-out infinite alternate;
+}
+
+.fog-art::after {
+  background: radial-gradient(ellipse var(--mist-wisp) at var(--mist-wisp-pos), rgb(var(--mist-wisp-color, var(--mist-color)) / .88), transparent 100%);
+  animation: mist-bank calc(var(--mist-speed, 16s) * 1.36) ease-in-out infinite alternate-reverse;
+}
+
+@keyframes mist-bank {
+  from { transform: translate(calc(var(--mist-drift, 7%) * -1), var(--mist-rise, 0%)); }
+  to { transform: translate(var(--mist-drift, 7%), calc(var(--mist-rise, 0%) * -1)); }
+}
+
+/* Sizes and positions are percentages of the original illustration. */
+.hero:is([data-scene="light"], [data-scene="dry"]) {
+  --mist-color: 160 167 198;
+  --mist-bank: 68% 24%; --mist-bank-pos: 64% 89%;
+  --mist-distance: 56% 33%; --mist-distance-pos: 43% 52%;
+  --mist-wisp: 37% 17%; --mist-wisp-pos: 76% 96%;
+  --mist-rise: 3%;
+}
+
+.hero[data-scene="medium"] {
+  --mist-color: 171 182 217;
+  --mist-bank: 43% 41%; --mist-bank-pos: 25% 61%;
+  --mist-distance: 53% 47%; --mist-distance-pos: 18% 34%;
+  --mist-wisp: 32% 13%; --mist-wisp-pos: 29% 55%;
+  --mist-mask: linear-gradient(90deg, #000 32%, transparent 56%);
+  --mist-speed: 25s;
+  --mist-drift: 4%;
+  background-position: 76% 46%;
+}
+
+.hero[data-scene="heavy"] {
+  --mist-focus: .61;
+  --mist-color: 143 187 194;
+  --mist-bank: 65% 24%; --mist-bank-pos: 73% 73%;
+  --mist-distance: 48% 50%; --mist-distance-pos: 94% 51%;
+  --mist-wisp: 35% 11%; --mist-wisp-pos: 38% 82%;
+  --mist-speed: 9s;
+  --mist-rise: 6%;
+}
+
+.hero[data-scene="wind-rain"] {
+  --mist-color: 138 166 187;
+  --mist-bank: 56% 39%; --mist-bank-pos: 85% 46%;
+  --mist-distance: 51% 38%; --mist-distance-pos: 93% 27%;
+  --mist-wisp: 48% 14%; --mist-wisp-pos: 68% 63%;
+  --mist-speed: 6s;
+  --mist-drift: 19%;
+  --mist-rise: 12%;
+}
+
+.hero[data-scene="wind-cloud"] {
+  --mist-color: 163 171 184;
+  --mist-wisp-color: 231 182 118;
+  --mist-bank: 61% 25%; --mist-bank-pos: 34% 82%;
+  --mist-distance: 49% 31%; --mist-distance-pos: 26% 63%;
+  --mist-wisp: 22% 44%; --mist-wisp-pos: 97% 34%;
+  --mist-speed: 12s;
+  --mist-rise: 8%;
+}
+
+.hero[data-scene="wind-clear"] {
+  --mist-color: 180 217 219;
+  --mist-bank: 72% 27%; --mist-bank-pos: 70% 65%;
+  --mist-distance: 58% 20%; --mist-distance-pos: 75% 54%;
+  --mist-wisp: 50% 9%; --mist-wisp-pos: 78% 73%;
+  --mist-speed: 12s;
+  --mist-drift: 14%;
+}
+
+.hero[data-scene="snow-light"] {
+  --mist-focus: .75;
+  --mist-color: 161 188 215;
+  --mist-bank: 54% 23%; --mist-bank-pos: 45% 81%;
+  --mist-distance: 43% 34%; --mist-distance-pos: 32% 56%;
+  --mist-wisp: 35% 12%; --mist-wisp-pos: 43% 85%;
+  --mist-speed: 22s;
+  --mist-rise: 3%;
+}
+
+.hero[data-scene="snow-medium"] {
+  --mist-focus: .84;
+  --mist-color: 163 170 212;
+  --mist-bank: 59% 22%; --mist-bank-pos: 48% 94%;
+  --mist-distance: 42% 41%; --mist-distance-pos: 24% 62%;
+  --mist-wisp: 35% 11%; --mist-wisp-pos: 47% 83%;
+  --mist-speed: 24s;
+}
+
+.hero[data-scene="snow-blizzard"] {
+  --mist-focus: .79;
+  --mist-color: 183 201 228;
+  --mist-bank: 62% 31%; --mist-bank-pos: 49% 86%;
+  --mist-distance: 63% 39%; --mist-distance-pos: 42% 57%;
+  --mist-wisp: 51% 12%; --mist-wisp-pos: 52% 75%;
+  --mist-speed: 5s;
+  --mist-drift: 17%;
+  --mist-rise: 9%;
+}
+
+.hero[data-scene="snow-sleet"] {
+  --mist-focus: .82;
+  --mist-color: 177 191 202;
+  --mist-bank: 65% 23%; --mist-bank-pos: 42% 78%;
+  --mist-distance: 47% 36%; --mist-distance-pos: 49% 62%;
+  --mist-wisp: 57% 10%; --mist-wisp-pos: 48% 84%;
+  --mist-speed: 13s;
+  --mist-drift: 12%;
+}
+
+.fog-preview {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 18px;
+  margin-top: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--panel);
+}
+
+.fog-preview-input {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.fog-preview label { display: flex; align-items: center; gap: 7px; }
+.fog-preview label i { width: 17px; height: 17px; color: var(--purple); }
+.fog-preview select {
+  min-height: 36px;
+  padding: 4px 8px;
+  border: 1px solid #575065;
+  border-radius: 7px;
+  background: #22202d;
+  color: inherit;
+  font: inherit;
+}
+.fog-preview select:focus-visible { outline: 2px solid var(--purple); outline-offset: 2px; }
+.fog-preview p { flex: 1 1 250px; margin: 0; color: var(--muted); font-size: .88rem; }
+
+@media (max-width: 650px) {
+  .hero[data-scene^="snow-"] .fog-veil { height: var(--winter-art-height); }
+}

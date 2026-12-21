@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<link rel="canonical" href="https://lingering-tooth-6e3f.ame-atlas.workers.dev/">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0c0d14">
+<meta name="description" content="Ame Atlas ile dünya genelinde şehir ve ilçelerin güncel hava durumunu, saatlik ve 5 günlük tahminleri keşfet.">
+<title>Ame Atlas · Hava durumu</title>
+<link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://api.open-meteo.com" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="assets/dm-sans-latin.woff2" crossorigin>
+<script>
+window.amePages=false;
+(() => {
+  const read=(k)=>{try{return JSON.parse(localStorage.getItem('ame.atlas.'+k))}catch{return null}};
+  const mode=read('locationMode'), saved=read('place');
+  try {
+    const theme=localStorage.getItem('ame.theme');
+    document.documentElement.dataset.theme=theme==='light'||(theme==='window'&&localStorage.getItem('ame.previousTheme')==='light')?'light':'dark';
+  }catch{}
+  const avif=new Image();
+  avif.onload=()=>{window.ameAVIF=avif.width===2};
+  avif.src='data:image/avif;base64,AAAAHGZ0eXBhdmlmAAAAAG1pZjFhdmlmbWlhZgAAANZtZXRhAAAAAAAAACFoZGxyAAAAAAAAAABwaWN0AAAAAAAAAAAAAAAAAAAAACJpbG9jAAAAAERAAAEAAQAAAAAA+gABAAAAAAAAACAAAAAjaWluZgAAAAAAAQAAABVpbmZlAgAAAAABAABhdjAxAAAAAA5waXRtAAAAAAABAAAAVmlwcnAAAAA4aXBjbwAAAAxhdjFDgSACAAAAABRpc3BlAAAAAAAAAAIAAAACAAAAEHBpeGkAAAAAAwgICAAAABZpcG1hAAAAAAAAAAEAAQOBAgMAAAAobWRhdBIACgc4ADaQENBpMhMZQmMEwAA0AACQQMkcYUJczN04';
+  const forecastUrl='https://api.open-meteo.com/v1/forecast';
+  function request(place) {
+    if(!place || !Number.isFinite(place.lat)|| !Number.isFinite(place.lon) || Math.abs(place.lat)>90 || Math.abs(place.lon)>180)return;
+    const url = new URL(forecastUrl);
+    url.search = new URLSearchParams({latitude: place.lat, longitude: place.lon,
+      current: 'temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,wind_gusts_10m,wind_direction_10m,cloud_cover,visibility,precipitation,rain,showers,snowfall,snow_depth,is_day,weather_code',
+      hourly: 'temperature_2m,weather_code,is_day,precipitation_probability,wind_speed_10m,apparent_temperature,uv_index,wind_gusts_10m,rain,showers',
+      daily: 'temperature_2m_min,temperature_2m_max,weather_code,precipitation_probability_max,precipitation_sum,wind_speed_10m_max,sunrise,sunset',
+      forecast_days: '5', timezone: 'auto', timeformat: 'unixtime'});
+    const ctrl=new AbortController(), timer=setTimeout(()=>ctrl.abort(),12000);
+    const response=fetch(url,{signal:ctrl.signal}).then(r=>r.ok?r.json():null).catch(()=>null).finally(()=>clearTimeout(timer));
+    window.ameFirstWeather={url:url.href,ctrl,response};
+  }
+  const manual=mode==='manual'||(!mode&&saved&&saved.kind!=='approximate'&&saved.name!=='Ayancık');
+  if(manual) request(saved);
+  else if(window.amePages){
+    const ctrl=new AbortController(), timer=setTimeout(()=>ctrl.abort(),2200);
+    window.ameLocationResponse=fetch('./api/location',{cache:'no-store',signal:ctrl.signal,headers:{Accept:'application/json'}})
+      .then(r=>r.ok?r.json():null).catch(()=>null).finally(()=>clearTimeout(timer));
+    window.ameLocationResponse.then(p=>request(p||saved));
+  } else if(mode!=='device')request(saved || {lat:41.9461,lon:34.5883});
+})();
+</script>
+<link rel="stylesheet" href="home-e63231eb1337.css">
+<script src="home-d1421265b011.js" defer></script>
+</head>
+<body class="weather-page">
+  <div id="weather-stage" class="hero" data-loading="true" aria-hidden="true">
+    <canvas id="scene-canvas" aria-hidden="true"></canvas>
+    <div class="fog-veil" aria-hidden="true"><div class="fog-art"></div></div>
+    <div class="hero-shade"></div>
+  </div>
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="#hava" aria-label="Ame Atlas ana sayfa"><img src="assets/mark.svg" alt=""><span>Ame<span class="brand-second">Atlas</span></span></a>
+    <nav class="main-nav" aria-label="Ana gezinme"><a href="index.html" class="nav-active" aria-current="page">Hava durumu</a><a href="enler.html">Şehir Sıralaması</a><a href="harita.html">Hava haritası</a></nav>
+    <div class="search-wrap" id="search-wrap">
+      <div class="search-bar"><i data-icon="search"></i><input id="place-search" aria-label="Şehir, ilçe veya eyalet ara" type="search" role="combobox" aria-controls="results" aria-expanded="false" aria-autocomplete="list" autocomplete="off" placeholder="Şehir, ilçe veya eyalet ara"><kbd>/</kbd></div>
+      <div class="search-menu" id="search-menu" hidden><button hidden id="locate-auto" type="button"><i data-icon="pin"></i> Yaklaşık konumumu kullan</button><button id="locate" type="button"><i data-icon="locate"></i> Konumumu kullan</button><div class="option-label" id="option-label">Önerilen konumlar</div><div id="results" role="listbox" aria-label="Konum sonuçları"></div><div class="search-note" id="search-note" role="status"></div></div>
+    </div>
+  </div>
+</header>
+<main id="hava" class="main">
+  <nav class="saved-cities" id="saved-cities" aria-label="Favori şehirler" hidden></nav>
+  <section class="hero" aria-labelledby="location" id="hero">
+    <div class="hero-content">
+      <div class="hero-top"><span class="data-state" id="data-state"><b></b><span>Hava raporu</span></span><span class="report-date" id="report-date"></span></div>
+      <div class="place-heading"><h1 id="location">Hava durumu</h1><button type="button" id="save-place" aria-pressed="false" aria-label="Favorilere ekle"><i data-icon="star"></i></button></div>
+      <div class="region"><i data-icon="pin"></i><span id="region">Konum belirleniyor…</span></div>
+      <p id="location-source" class="location-source" aria-live="polite"></p>
+      <div class="temperature-row"><span class="temp" id="current-temp">—</span><span class="temp-unit" id="hero-unit">°C</span><span id="hero-weather-icon" aria-hidden="true"></span></div>
+      <div class="condition" id="weather-condition" aria-live="polite">Hava durumu yükleniyor</div>
+      <div class="feels" id="feels"></div>
+      <p class="hero-humidity"><i data-icon="drop" aria-hidden="true"></i> Nem <strong id="humidity">—</strong></p>
+    </div>
+    <div class="hero-controls">
+      <button id="auto-toggle" class="auto-toggle" type="button" role="switch" aria-checked="true" title="Sahneyi hava durumuna göre seç"><span class="switch-track"><b></b></span>Otomatik</button>
+    </div>
+    <div class="scene-dock">
+      <div class="scene-state" id="scene-state"></div>
+      <button id="music-toggle" class="music-toggle" type="button" aria-label="Animasyonu ve sesi başlat" title="Animasyonu ve sesi başlat" aria-pressed="false"><span class="music-play" id="music-play"><i data-icon="play"></i></span><span class="sr-only" id="track">Gece Yürüyüşü</span></button>
+    </div>
+    <section class="hero-details" aria-label="Hava ayrıntıları">
+      <p class="weather-summary" id="weather-summary"></p>
+      <div class="weather-details">
+        <article class="detail-card"><div class="detail-head"><i data-icon="cloud"></i><h2>Bulut oranı</h2></div><strong class="detail-value" id="cloud-value">—</strong><span class="detail-level" id="cloud-level">Veri yok</span><p>Gökyüzünün bulutlarla kaplı bölümü</p></article>
+        <article class="detail-card"><div class="detail-head"><i data-icon="fog"></i><h2>Görüş mesafesi</h2></div><strong class="detail-value" id="visibility-value">—</strong><span class="detail-level" id="visibility-level">Veri yok</span><p>Sis ve pus yoğunluğunu belirler</p></article>
+        <article class="detail-card"><div class="detail-head"><i data-icon="wind"></i><h2>Rüzgâr</h2></div><strong class="detail-value" id="detail-wind">—</strong><span class="detail-level" id="wind-level">Veri yok</span><p id="wind-extra"></p></article>
+        <article class="detail-card"><div class="detail-head"><i data-icon="rain"></i><h2>Yağış</h2></div><strong class="detail-value" id="precip-value">—</strong><span class="detail-level" id="precip-level">Veri yok</span><p id="precip-extra"></p></article>
+      </div>
+    </section>
+  </section>
+  <div class="sky-preview" id="sky-preview" hidden>
+    <button id="sky-toggle" type="button" aria-pressed="false">Yaz gününü önizle</button>
+    <div class="sky-clock" id="sky-clock" hidden>
+      <label for="sky-minute"><i data-icon="clock"></i> Yaz günü</label>
+      <input type="range" id="sky-minute" min="0" max="1439" step="1" value="750" aria-label="Yaz günü önizleme saati">
+      <output id="sky-time" for="sky-minute" aria-live="off"></output>
+    </div>
+  </div>
+  <div id="fog-preview" class="fog-preview" hidden>
+    <div class="fog-preview-input">
+      <label for="fog-intensity"><i data-icon="fog" aria-hidden="true"></i> Sis katmanı</label>
+      <select id="fog-intensity" aria-describedby="fog-scene-note">
+        <option value="weather">Gerçek hava</option>
+        <option value="none">Katman yok</option>
+        <option value="light">Hafif pus</option>
+        <option value="medium">Sis</option>
+        <option value="heavy">Yoğun sis</option>
+      </select>
+    </div>
+    <p id="fog-scene-note"></p>
+  </div>
+  <div id="data-notice" class="notice" role="status" hidden></div>
+  <section class="guide" aria-labelledby="guide-heading">
+    <div class="guide-title"><h2 id="guide-heading">Günün rehberi</h2><span id="guide-location"></span></div>
+    <div class="guide-row">
+      <article class="guide-item light-path">
+        <h3><i data-icon="sun"></i>Gün ışığı <small id="sun-approx" hidden>Yaklaşık</small></h3>
+        <div class="solar-times">
+          <div><span>Gün doğumu</span><strong id="rise">—</strong><small id="until-rise"></small></div>
+          <svg viewBox="0 0 112 56" fill="none" aria-hidden="true">
+            <path d="M3 49H109" stroke="currentColor" opacity=".4"/>
+            <path d="M4 49Q56 -37 108 49" stroke="currentColor" stroke-width="2" stroke-dasharray="3 4"/>
+            <circle id="sun-point" cx="56" cy="6" r="5" fill="currentColor"/>
+          </svg>
+          <div><span>Gün batımı</span><strong id="set">—</strong><small id="until-set"></small></div>
+        </div>
+      </article>
+      <article class="guide-item rain-path"><h3><i data-icon="rain"></i>Yağmur saatleri</h3>
+        <strong id="rain-range">—</strong><div id="rain-band" aria-hidden="true"></div><small id="rain-copy"></small>
+      </article>
+      <article class="guide-item outing"><h3><i data-icon="walk"></i>Dışarı çıkmak için en iyi saat</h3>
+        <strong id="outing-time">—</strong><small id="outing-copy"></small>
+        <details class="outing-info"><summary>Nasıl seçildi?</summary>
+        <p>Önce bugünün, ardından gelecek 24 saatin aydınlık saatleri değerlendirilir. Hissedilen sıcaklığı 20 °C’ye yakın, rüzgârı, UV değeri ve yağış ihtimali düşük saatler öne çıkar.</p></details>
+      </article>
+    </div>
+  </section>
+  <section class="hourly-section" aria-labelledby="hourly-title">
+    <div class="section-head">
+      <div>
+        <h2 id="hourly-title"><i data-icon="clock"></i>24 saatlik tahmin</h2>
+        <p class="hourly-caption">Seçili konumun yerel saati</p>
+      </div>
+      <div id="hourly-controls" class="hourly-controls" hidden>
+        <button type="button" id="hourly-prev">Önceki</button>
+        <button type="button" id="hourly-next">Sonraki</button>
+      </div>
+    </div>
+    <p class="empty-forecast" id="hourly-status" role="status">Saatlik tahmin yükleniyor…</p>
+    <div id="hourly-scroll" class="hourly-scroll" tabindex="0" role="region" aria-labelledby="hourly-title" hidden>
+      <table id="hourly-table" class="hourly-table"></table>
+    </div>
+  </section>
+  <section class="guide" aria-labelledby="conditions-heading">
+    <div class="guide-title"><h2 id="conditions-heading">Hava ve deniz</h2><button type="button" id="guide-retry" hidden>Yeniden dene</button></div>
+    <div class="guide-row">
+      <article class="guide-item"><h3><i data-icon="wind"></i>Hava kalitesi</h3>
+        <div class="guide-reading"><strong id="aqi">—</strong><span id="aqi-level"></span></div>
+        <div class="scale aqi" id="aqi-scale" hidden></div><small id="particle"></small>
+      </article>
+      <article class="guide-item"><h3><i data-icon="sun"></i>UV indeksi</h3>
+        <div class="guide-reading"><strong id="uv">—</strong><span id="uv-level"></span></div>
+        <div class="scale uv" id="uv-scale" hidden></div><small id="uv-peak"></small>
+      </article>
+      <article class="guide-item sea"><h3><i data-icon="waves"></i>Deniz durumu</h3>
+        <div class="sea-values"><div><strong id="sea-temp">—</strong><span>Su sıcaklığı</span></div>
+          <div><strong id="wave">—</strong><span>Dalga yüksekliği</span></div></div>
+        <small id="sea-point"></small>
+      </article>
+    </div>
+    <p class="guide-source"><a href="https://open-meteo.com/" target="_blank" rel="noreferrer">Open-Meteo</a> · <a href="https://open-meteo.com/en/docs/air-quality-api" target="_blank" rel="noreferrer">CAMS ENSEMBLE / Global</a> · <a href="https://open-meteo.com/en/docs/marine-weather-api" target="_blank" rel="noreferrer">Copernicus Marine / Météo-France / DWD</a></p>
+  </section>
+  <section class="forecast-section" aria-labelledby="forecast-title">
+    <div class="section-head"><h2 id="forecast-title"><i data-icon="calendar"></i>5 günlük tahmin</h2><div class="temp-switch" role="group" aria-label="Sıcaklık birimi"><button id="celsius" aria-pressed="true">°C</button><button id="fahrenheit" aria-pressed="false">°F</button></div></div>
+    <div class="forecast-grid" id="forecast" aria-live="polite"></div>
+  </section>
+  <details class="history" id="history">
+    <summary><i data-icon="calendar"></i><span>Geçmiş yıllarla karşılaştır</span><small id="history-date"></small></summary>
+    <div class="history-inner"><p id="history-note"></p><div class="history-scroll" tabindex="0">
+      <table><thead><tr><th>Yıl</th><th>Hava</th><th>En düşük</th><th>En yüksek</th><th>Yağış</th></tr></thead><tbody id="history-body"></tbody></table>
+    </div><button id="history-retry" type="button" hidden>Yeniden dene</button>
+    <p class="guide-source"><a href="https://open-meteo.com/en/docs/historical-weather-api" target="_blank" rel="noreferrer">Open-Meteo · ERA5 / Copernicus Climate Change Service</a></p></div>
+  </details>
+  <footer><nav aria-label="Atlas sayfaları"><a href="enler.html">Şehir Sıralaması</a> · <a href="harita.html">Hava haritası</a></nav><span class="footer-brand"><img src="assets/mark.svg" alt="">Ame Atlas</span><span>Hava verileri <a href="https://open-meteo.com/" target="_blank" rel="noreferrer">Open-Meteo</a><span class="foot-sep">·</span>Konumlar <a href="https://www.geonames.org/" target="_blank" rel="noreferrer">GeoNames</a> &amp; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">© OpenStreetMap katkıcıları</a> · <a href="https://www.naturalearthdata.com/" target="_blank" rel="noreferrer">Natural Earth</a></span></footer>
+</main>
+<div id="announcement" role="status" class="sr-only" aria-live="polite"></div>
+<audio id="soundtrack" preload="none" loop></audio>
+</body></html>

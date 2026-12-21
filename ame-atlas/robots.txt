@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://lingering-tooth-6e3f.ame-atlas.workers.dev/sitemap.xml
